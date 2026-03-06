@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HavereStraw Challah Gemach · persistent storage</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(145deg, #fbf7f0 0%, #f5e9da 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+        .gemach-card {
+            max-width: 1000px;
+            width: 100%;
+            background: #ffffffdd;
+            backdrop-filter: blur(4px);
+            background: #fffcf8;
+            border-radius: 2.5rem 2.5rem 2rem 2rem;
+            box-shadow: 0 20px 40px rgba(101, 67, 33, 0.25), 0 8px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 1px solid #ebd5b3;
+        }
+        .header {
+            background: #8b5a2b;
+            background: linear-gradient(135deg, #a46f3a, #7b4a1e);
+            padding: 1.8rem 2rem;
+            color: white;
+            text-shadow: 1px 2px 3px #3f2a0e;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .header h1 span {
+            font-size: 2rem;
+            filter: drop-shadow(2px 4px 4px #3f280e);
+        }
+        .header p {
+            font-size: 1.2rem;
+            margin-top: 0.4rem;
+            opacity: 0.95;
+            font-style: italic;
+        }
+        .main-dashboard {
+            padding: 2rem 2rem 1.5rem;
+            background: #fefcf7;
+        }
+        .stock-highlight {
+            background: #f3ede3;
+            border-radius: 2rem;
+            padding: 1.8rem 2rem;
+            margin-bottom: 2.5rem;
+            border: 2px solid #dbbd95;
+            box-shadow: inset 0 0 0 2px #fffcf5, 0 6px 12px #ccb59440;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+        .stock-numbers {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2.5rem;
+            align-items: baseline;
+        }
+        .stock-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .stock-label {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #6b4f2e;
+            font-weight: 500;
+        }
+        .stock-value {
+            font-size: 3.2rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #2e1f0e;
+        }
+        .stock-value small {
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: #8f6e44;
+            margin-left: 5px;
+        }
+        .donated-badge {
+            background: #2b6749;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.3rem;
+            box-shadow: 0 6px 0 #1a402e;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        .action-card {
+            background: white;
+            border-radius: 1.8rem;
+            padding: 1.5rem 1rem;
+            box-shadow: 0 6px 14px #e3cfb5;
+            border: 1px solid #eddabc;
+            transition: all 0.1s ease;
+            text-align: center;
+        }
+        .action-card h3 {
+            color: #5b3e1f;
+            font-size: 1.35rem;
+            margin-bottom: 1.2rem;
+            font-weight: 600;
+            border-bottom: 2px dotted #dbbd95;
+            padding-bottom: 0.6rem;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            align-items: center;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 2px solid #e7cfb2;
+            border-radius: 3rem;
+            font-size: 1.1rem;
+            background: #fbf6ee;
+            text-align: center;
+            font-weight: 500;
+            outline: none;
+            transition: 0.15s;
+        }
+        .input-group input:focus {
+            border-color: #b48b4b;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px #f1d9b9;
+        }
+        .btn {
+            background: #c49a6c;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.9rem 1.5rem;
+            border-radius: 3rem;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #7b5837;
+            transition: 0.1s ease;
+            width: fit-content;
+            min-width: 130px;
+            border: 1px solid #e6be91;
+        }
+        .btn:hover {
+            background: #b88853;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #7b5837;
+        }
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #7b5837;
+        }
+        .btn.outline {
+            background: #f7ede1;
+            color: #5b3e1f;
+            box-shadow: 0 3px 0 #bba27b;
+            border: 1px solid #cfb084;
+        }
+        .btn.outline:hover {
+            background: #ecdbba;
+        }
+        .history-section {
+            background: #f3eadc;
+            border-radius: 2rem 2rem 0 0;
+            padding: 1.8rem 2rem;
+            border-top: 4px solid #d2b48c;
+        }
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .history-header h2 {
+            font-size: 1.8rem;
+            color: #3e2d18;
+            font-weight: 600;
+        }
+        .clear-btn {
+            background: none;
+            border: 2px solid #b48b5a;
+            color: #5f401f;
+            font-size: 1rem;
+            padding: 0.4rem 1.2rem;
+            border-radius: 3rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .clear-btn:hover {
+            background: #e5cfb5;
+        }
+        .logs {
+            background: #fffcf4;
+            border-radius: 1.5rem;
+            padding: 0.5rem 0;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e3c9aa;
+        }
+        .log-entry {
+            padding: 0.8rem 1.5rem;
+            border-bottom: 1px solid #f0dec5;
+            color: #3f2f1b;
+            font-size: 1rem;
+            display: flex;
+            gap: 1rem;
+        }
+        .log-entry:last-child {
+            border: none;
+        }
+        .log-time {
+            color: #a67943;
+            font-family: monospace;
+            font-weight: 500;
+            min-width: 80px;
+        }
+        .footer-note {
+            background: #f1e1cd;
+            padding: 0.8rem 2rem;
+            text-align: center;
+            color: #553f24;
+            font-size: 1rem;
+        }
+        .footer-note i {
+            font-style: normal;
+            background: #dabc9b;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            margin: 0 4px;
+        }
+        .error-msg {
+            color: #b63434;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+        .storage-badge {
+            display: inline-block;
+            background: #4a6a8a;
+            color: white;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            margin-left: 1rem;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+<div class="gemach-card">
+    <div class="header">
+        <h1>
+            <span>🥖</span> Haverstraw Challah Gemach
+            <span class="storage-badge">💾 auto-save</span>
+        </h1>
+        <p>keep track of challahs donated & left in stock · 🤍 תְּנוּ צְדָקָה</p>
+    </div>
+
+    <div class="main-dashboard">
+        <!-- STOCK & DONATION HIGHLIGHT -->
+        <div class="stock-highlight">
+            <div class="stock-numbers">
+                <div class="stock-item">
+                    <span class="stock-label">IN STOCK</span>
+                    <span class="stock-value" id="inStockDisplay">0 <small>challot</small></span>
+                </div>
+                <div class="stock-item">
+                    <span class="stock-label">TOTAL DONATED</span>
+                    <span class="stock-value" id="totalDonatedDisplay">0 <small>challot</small></span>
+                </div>
+            </div>
+            <div class="donated-badge">
+                <span>⭐</span> Gemach ready to give
+            </div>
+        </div>
+
+        <!-- ACTION CARDS: DONATE & TAKE / RESTOCK -->
+        <div class="action-grid">
+            <!-- DONATE challah card -->
+            <div class="action-card">
+                <h3>🍞 Donate challos</h3>
+                <div class="input-group">
+                    <input type="number" id="donateQty" min="1" value="2" placeholder="Qty">
+                    <button class="btn" id="donateBtn">➕ Add donation</button>
+                </div>
+                <div class="error-msg" id="donateError"></div>
+            </div>
+
+            <!-- TAKE (give out) challah card -->
+            <div class="action-card">
+                <h3>🤲 Take / give out</h3>
+                <div class="input-group">
+                    <input type="number" id="takeQty" min="1" value="1" placeholder="Qty">
+                    <button class="btn outline" id="takeBtn">➖ Remove from stock</button>
+                </div>
+                <div class="error-msg" id="takeError"></div>
+            </div>
+
+            <!-- RESTOCK (set exact number) optional card -->
+            <div class="action-card">
+                <h3>⚙️ Set stock (adjust)</h3>
+                <div class="input-group">
+                    <input type="number" id="setStockQty" min="0" value="12" placeholder="New stock">
+                    <button class="btn outline" id="setStockBtn">📦 Update stock</button>
+                </div>
+                <div class="error-msg" id="setError"></div>
+            </div>
+        </div>
+
+        <!-- RESET DATA BUTTON (with confirmation) -->
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
+            <button class="clear-btn" id="resetStorageBtn" style="background:#f3d6c0; border-color:#a1554e; color:#5f2a2a;">🔄 reset all data</button>
+        </div>
+    </div>
+
+    <!-- HISTORY / ACTIVITY LOG -->
+    <div class="history-section">
+        <div class="history-header">
+            <h2>📋 recent activity</h2>
+            <button class="clear-btn" id="clearLogsBtn">clear log</button>
+        </div>
+        <div class="logs" id="logContainer">
+            <!-- logs will appear dynamically -->
+        </div>
+    </div>
+    <div class="footer-note">
+        <i>‏כל המשמר חלה אחת – מעלה עליו הכתוב</i> · Monsey Rd, Haverstraw
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- localStorage keys ----------
+        const STORAGE_KEY = 'haverstrawChallahGemach';
+        
+        // ---------- default initial data (if nothing saved) ----------
+        const DEFAULT_DATA = {
+            inStock: 12,
+            totalDonated: 25,
+            logs: [
+                { timestamp: new Date().toLocaleTimeString(), message: '🥖 Gemach opened · Haverstraw' },
+                { timestamp: new Date().toLocaleTimeString(), message: '📦 Default stock loaded' }
+            ]
+        };
+
+        // ---------- load saved state or use defaults ----------
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    return JSON.parse(saved);
+                } catch (e) {
+                    console.warn('failed to parse storage, using defaults');
+                    return { ...DEFAULT_DATA };
+                }
+            }
+            return { ...DEFAULT_DATA };
+        }
+
+        // ---------- save current state to localStorage ----------
+        function saveState() {
+            const state = {
+                inStock: inStock,
+                totalDonated: totalDonated,
+                logs: currentLogs
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        // ---------- state variables ----------
+        let state = loadState();
+        let inStock = state.inStock;
+        let totalDonated = state.totalDonated;
+        let currentLogs = state.logs || [];   // array of {timestamp, message}
+
+        // DOM elements
+        const inStockSpan = document.getElementById('inStockDisplay');
+        const totalDonatedSpan = document.getElementById('totalDonatedDisplay');
+        const logContainer = document.getElementById('logContainer');
+
+        // input fields
+        const donateQty = document.getElementById('donateQty');
+        const takeQty = document.getElementById('takeQty');
+        const setStockQty = document.getElementById('setStockQty');
+
+        // error divs
+        const donateError = document.getElementById('donateError');
+        const takeError = document.getElementById('takeError');
+        const setError = document.getElementById('setError');
+
+        // Buttons
+        const donateBtn = document.getElementById('donateBtn');
+        const takeBtn = document.getElementById('takeBtn');
+        const setStockBtn = document.getElementById('setStockBtn');
+        const clearLogsBtn = document.getElementById('clearLogsBtn');
+        const resetStorageBtn = document.getElementById('resetStorageBtn');
+
+        // Helper: update displayed numbers
+        function refreshDisplay() {
+            inStockSpan.innerText = inStock;
+            totalDonatedSpan.innerText = totalDonated;
+        }
+
+        // Render logs from currentLogs array
+        function renderLogs() {
+            logContainer.innerHTML = '';
+            // show most recent first? we'll keep chronological, last entry at bottom.
+            // but we'll display them in order (oldest to newest) and scroll to bottom
+            currentLogs.forEach(log => {
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+
+                const timeSpan = document.createElement('span');
+                timeSpan.className = 'log-time';
+                timeSpan.innerText = log.timestamp || '??';
+
+                const msgSpan = document.createElement('span');
+                msgSpan.innerText = log.message;
+
+                entry.appendChild(timeSpan);
+                entry.appendChild(msgSpan);
+                logContainer.appendChild(entry);
+            });
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        // Add a log entry (type: string)
+        function addLog(message) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            currentLogs.push({ timestamp: timeStr, message: message });
+            // keep logs from growing too huge (optional, keep last 50)
+            if (currentLogs.length > 50) currentLogs.shift();
+            renderLogs();
+            saveState(); // auto-save after any change
+        }
+
+        // Clear logs (but keep a note)
+        function clearLogs() {
+            currentLogs = [];
+            addLog('🧹 log cleared');
+            // saveState is called inside addLog, but addLog adds a message, so it's fine.
+        }
+
+        // Reset everything to defaults (factory reset)
+        function resetToDefaults() {
+            inStock = DEFAULT_DATA.inStock;
+            totalDonated = DEFAULT_DATA.totalDonated;
+            currentLogs = [
+                { timestamp: new Date().toLocaleTimeString(), message: '🔄 Reset to default values' },
+                { timestamp: new Date().toLocaleTimeString(), message: `📦 Stock: ${inStock}, total donated: ${totalDonated}` }
+            ];
+            refreshDisplay();
+            renderLogs();
+            saveState();
+            // reset input placeholders visually (optional)
+            donateQty.value = '2';
+            takeQty.value = '1';
+            setStockQty.value = '12';
+        }
+
+        // ----- input validators -----
+        function getValidNumber(input, fieldName, allowZero = false) {
+            let val = parseInt(input.value, 10);
+            if (isNaN(val) || val < 0) val = 0;
+            if (!allowZero && val === 0) {
+                return { valid: false, error: `enter at least 1 ${fieldName}` };
+            }
+            if (allowZero && val < 0) {
+                return { valid: false, error: `cannot be negative` };
+            }
+            return { valid: true, value: val };
+        }
+
+        // clear all error messages
+        function clearErrors() {
+            donateError.innerText = '';
+            takeError.innerText = '';
+            setError.innerText = '';
+        }
+
+        // ---------- donate (add to stock & total donated) ----------
+        donateBtn.addEventListener('click', function() {
+            clearErrors();
+            const check = getValidNumber(donateQty, 'challah');
+            if (!check.valid) {
+                donateError.innerText = check.error;
+                return;
+            }
+            const qty = check.value;
+            inStock += qty;
+            totalDonated += qty;
+
+            addLog(`🍞 Donated +${qty} challah${qty > 1 ? 's' : ''} · stock now ${inStock}`);
+            refreshDisplay();
+            donateQty.value = '2';
+        });
+
+        // ---------- take (remove from stock, if enough) ----------
+        takeBtn.addEventListener('click', function() {
+            clearErrors();
+            const check = getValidNumber(takeQty, 'challah');
+            if (!check.valid) {
+                takeError.innerText = check.error;
+                return;
+            }
+            const qty = check.value;
+            if (qty > inStock) {
+                takeError.innerText = `only ${inStock} in stock`;
+                return;
+            }
+            inStock -= qty;
+
+            addLog(`🤲 Gave out ${qty} challah${qty > 1 ? 's' : ''} · stock left ${inStock}`);
+            refreshDisplay();
+            takeQty.value = '1';
+        });
+
+        // ---------- set stock manually (adjust) ----------
+        setStockBtn.addEventListener('click', function() {
+            clearErrors();
+            const check = getValidNumber(setStockQty, 'stock', true);
+            if (!check.valid) {
+                setError.innerText = check.error;
+                return;
+            }
+            const newStock = check.value;
+            const oldStock = inStock;
+            inStock = newStock;
+
+            addLog(`⚙️ Manual stock adjust: ${oldStock} ➔ ${newStock}`);
+            refreshDisplay();
+            setStockQty.value = '12';
+        });
+
+        // ---------- clear logs ----------
+        clearLogsBtn.addEventListener('click', function() {
+            clearLogs();
+        });
+
+        // ---------- reset everything ----------
+        resetStorageBtn.addEventListener('click', function() {
+            if (confirm('Are you sure? All current data will be replaced with default values.')) {
+                resetToDefaults();
+            }
+        });
+
+        // set default input values
+        donateQty.value = '2';
+        takeQty.value = '1';
+        setStockQty.value = '12';
+
+        // initial render from loaded state
+        refreshDisplay();
+        renderLogs();
+
+        // protect against negative input
+        [donateQty, takeQty, setStockQty].forEach(inp => {
+            inp.addEventListener('keydown', (e) => {
+                if (e.key === '-' || e.key === 'e') e.preventDefault();
+            });
+        });
+
+        // clear errors on focus
+        donateQty.addEventListener('focus', () => donateError.innerText = '');
+        takeQty.addEventListener('focus', () => takeError.innerText = '');
+        setStockQty.addEventListener('focus', () => setError.innerText = '');
+
+        // optional: save before unload (just in case, but we save after each action)
+        window.addEventListener('beforeunload', function() {
+            saveState();
+        });
+    })();
+</script>
+</body>
+</html>
